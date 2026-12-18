@@ -4,881 +4,382 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
-    <title>iContas</title>
+    <title>iContas 5.5</title>
+    <meta name="theme-color" content="#241257">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Sora:wght@700;800&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+/* ============================================================
+   iContas — novo design system (estrutura e Firebase intactos)
+   Padronizado: tokens únicos de cor, raio, sombra e tipografia
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#6d4aff; --primary-2:#8b5cf6; --primary-dark:#5433e0;
+  --mint:#0bbf8a; --mint-dark:#07996e;
+  --danger:#f0506e; --amber:#f5a623; --sky:#2f9df4;
+  --grad:linear-gradient(135deg,#6d4aff 0%,#9b5de5 55%,#f15bb5 130%);
+  --grad-money:linear-gradient(135deg,#0bbf8a,#0ea5a4);
+  --r-lg:22px; --r-md:16px; --r-sm:12px; --r-pill:999px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:'Sora','Plus Jakarta Sans',system-ui,sans-serif;
+  --shadow:0 10px 30px rgba(23,16,64,.08),0 2px 6px rgba(23,16,64,.05);
+  --shadow-lg:0 24px 60px rgba(23,16,64,.18);
+}
+body.light{
+  --bg:#eef0f8; --card:#ffffff; --card-2:#f6f7fc; --ink:#171233; --muted:#6b6f8a;
+  --line:#e4e6f2; --input:#f4f5fb; --nav:rgba(255,255,255,.88);
+  --tint-green:#e5f8f1; --tint-red:#fdeef1; --tint-amber:#fdf3e0; --tint-violet:#efeaff; --tint-sky:#e7f4fe;
+}
+body.dark{
+  --bg:#0b0e1d; --card:#161b31; --card-2:#1c2240; --ink:#eef0ff; --muted:#9aa1c3;
+  --line:#272e4f; --input:#10142a; --nav:rgba(22,27,49,.9);
+  --tint-green:rgba(11,191,138,.14); --tint-red:rgba(240,80,110,.14);
+  --tint-amber:rgba(245,166,35,.14); --tint-violet:rgba(109,74,255,.18); --tint-sky:rgba(47,157,244,.14);
+  --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  min-height:100dvh; padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transition:background .25s,color .25s; font-size:15px; line-height:1.45;
+}
+body::before{ /* brilho ambiente no topo */
+  content:""; position:fixed; inset:0 0 auto 0; height:340px; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(560px 260px at 12% -60px,rgba(109,74,255,.28),transparent 65%),
+    radial-gradient(520px 240px at 92% -40px,rgba(241,91,181,.18),transparent 65%),
+    radial-gradient(420px 220px at 55% -90px,rgba(11,191,138,.16),transparent 65%);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px}
+button:active{transform:scale(.97)}
+input,select{font-family:inherit;font-size:16px;color:var(--ink)}
+.hidden{display:none!important}
+::selection{background:rgba(109,74,255,.3)}
 
-        :root {
-            --primary: #6c5ce7;
-            --primary-dark: #5a4bd8;
-            --secondary: #a29bfe;
-            --danger: #ff7675;
-            --success: #00b894;
-            --warning: #fdcb6e;
-            --dark: #2d3436;
-            --light: #f8f9fa;
-            --card-bg: #ffffff;
-            --bg-gradient: linear-gradient(135deg, #6c5ce7 0%, #a363d9 100%);
-        }
+/* ---------- Layout ---------- */
+.container,.shopping-container,.calculator-container{
+  position:relative;z-index:1;max-width:880px;margin:0 auto;padding:20px 16px 8px;
+}
+@media(min-width:760px){.container,.shopping-container,.calculator-container{padding:32px 24px 8px}}
 
-        /* Tema claro (padrão) */
-        body.light {
-            background: #f0f2f5;
-            color: #1a1a2e;
-            --card-bg: #ffffff;
-            --bg-gradient: linear-gradient(135deg, #6c5ce7 0%, #a363d9 100%);
-        }
-        body.light .admin-card,
-        body.light .form-card,
-        body.light .bill-card,
-        body.light .card-info,
-        body.light .menu-topo .item-compra,
-        body.light .upcoming-list,
-        body.light .expense-stats,
-        body.light .balance-item {
-            background: var(--card-bg);
-            color: #1a1a2e;
-        }
-        body.light .bottom-nav {
-            background: rgba(255,255,255,0.96);
-        }
-        body.light .nav-item {
-            color: #7f8c8d;
-        }
-        body.light .nav-item.active {
-            color: var(--primary);
-        }
-        body.light .calc-card {
-            background: #1e293b;
-        }
-        body.light .calc-display {
-            background: #0f172a;
-            color: #f1f5f9;
-        }
-        body.light .calc-btn {
-            background: #334155;
-            color: white;
-        }
+/* ---------- Autenticação ---------- */
+#auth-screen{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:
+    radial-gradient(700px 420px at 15% -10%,rgba(155,93,229,.55),transparent 60%),
+    radial-gradient(620px 420px at 95% 110%,rgba(11,191,138,.35),transparent 60%),
+    linear-gradient(160deg,#141033 0%,#241257 55%,#3b1470 100%);
+  overflow-y:auto;
+}
+.auth-container{
+  width:100%;max-width:400px;background:rgba(255,255,255,.97);border-radius:28px;
+  padding:36px 28px 28px;box-shadow:var(--shadow-lg);text-align:center;color:#171233;
+  animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.auth-container h2{
+  font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:-.5px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.auth-container p{color:#6b6f8a;font-weight:600;font-size:13.5px;letter-spacing:.02em}
+.auth-tabs{
+  display:flex;gap:4px;background:#eef0f8;border-radius:var(--r-pill);padding:4px;margin:22px 0 18px;
+}
+.auth-tab{
+  flex:1;padding:11px;border-radius:var(--r-pill);font-weight:800;font-size:14px;color:#6b6f8a;transition:.2s;
+}
+.auth-tab.active{background:#fff;color:var(--primary-dark);box-shadow:0 4px 14px rgba(23,16,64,.12)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-form input{
+  width:100%;padding:15px 18px;border:1.5px solid #e4e6f2;border-radius:var(--r-md);
+  background:#f7f8fc;outline:none;transition:.2s;
+}
+.auth-form input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 4px rgba(109,74,255,.14)}
+.btn-auth{
+  margin-top:4px;padding:16px;border-radius:var(--r-md);background:var(--grad);color:#fff;
+  font-weight:800;font-size:15px;letter-spacing:.14em;box-shadow:0 12px 26px rgba(109,74,255,.35);transition:.2s;
+}
+.btn-auth:hover{filter:brightness(1.07)}
+#auth-message{color:var(--danger);font-weight:700}
+.whatsapp-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;padding:14px;
+  border-radius:var(--r-md);background:var(--tint-green,#e5f8f1);color:#07996e!important;
+  font-weight:800;text-decoration:none;font-size:14.5px;min-height:44px;
+}
 
-        /* Tema escuro */
-        body.dark {
-            background: #121212;
-            color: #e0e0e0;
-            --card-bg: #1e1e2f;
-            --bg-gradient: linear-gradient(135deg, #0f0c29, #1a1a2e, #24243e);
-        }
-        body.dark .admin-card,
-        body.dark .form-card,
-        body.dark .bill-card,
-        body.dark .card-info,
-        body.dark .menu-topo .item-compra,
-        body.dark .upcoming-list,
-        body.dark .expense-stats,
-        body.dark .balance-item {
-            background: #1e1e2f;
-            color: #e0e0e0;
-            border-color: #333;
-        }
-        body.dark .insight-card {
-            background: linear-gradient(135deg, #4a3f8f, #2d2b5e);
-        }
-        body.dark .bottom-nav {
-            background: rgba(30,30,47,0.96);
-        }
-        body.dark .nav-item {
-            color: #aaa;
-        }
-        body.dark .nav-item.active {
-            color: var(--secondary);
-        }
-        body.dark input, body.dark select {
-            background: #2a2a3a;
-            color: #e0e0e0;
-            border-color: #444;
-        }
-        body.dark .bill-card.pago { border-left-color: var(--success); }
-        body.dark .bill-card.pendente { border-left-color: var(--danger); }
-        body.dark .item-compra {
-            background: #2a2a3a;
-            color: #e0e0e0;
-        }
-        body.dark .calc-card {
-            background: #0a0a1a;
-        }
-        body.dark .calc-display {
-            background: #000000;
-            color: #0f0;
-        }
-        body.dark .calc-btn {
-            background: #2c2c3e;
-        }
-        body.dark .toast-msg {
-            background: #333;
-            color: white;
-        }
+/* ---------- Cabeçalho ---------- */
+.welcome-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.greeting{font-family:var(--font-display);font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.6px}
+.greeting::after{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--grad);margin-top:8px}
+.menu-container{position:relative}
+.menu-btn{
+  width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--ink);
+  font-size:20px;box-shadow:var(--shadow);border:1px solid var(--line);
+}
+.menu-dropdown{
+  position:absolute;right:0;top:56px;min-width:190px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:60;
+}
+.menu-dropdown.show{display:block;animation:rise .25s both}
+.menu-dropdown button{
+  display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;
+  font-weight:800;font-size:13.5px;letter-spacing:.04em;color:var(--ink);
+}
+.menu-dropdown button:hover{background:var(--card-2)}
+.sync-status{font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 2px 16px}
 
-        body {
-            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-            padding-bottom: 80px;
-            transition: background 0.2s, color 0.2s;
-        }
+/* ---------- Cartões de saldo ---------- */
+.balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(min-width:760px){.balance-grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+.balance-item{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.balance-item::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+.balance-item:nth-child(2)::before{background:linear-gradient(90deg,var(--sky),#6d4aff)}
+.balance-item:nth-child(3)::before{background:linear-gradient(90deg,var(--danger),var(--amber))}
+.balance-item:nth-child(4)::before{background:var(--grad-money)}
+.balance-label{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:8px;
+}
+.edit-balance{
+  width:32px;height:32px;min-height:32px;border-radius:10px;background:var(--card-2);
+  font-size:13px;display:grid;place-items:center;flex:none;
+}
+.balance-amount{
+  font-family:var(--font-display);font-size:clamp(17px,4.6vw,21px);font-weight:800;
+  letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.balance-amount.negative{color:var(--danger)}
 
-        /* Tela de autenticação */
-        #auth-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-gradient);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-        }
+/* ---------- Cartões base ---------- */
+.admin-card,.form-card,.card-info,.upcoming-list,.expense-stats{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:20px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.admin-card strong{font-family:var(--font-display);letter-spacing:-.3px}
+.form-card h3,.shopping-container h2{font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:14px}
+.form-card label,.card-info label{
+  display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);margin:14px 0 6px;
+}
+.form-card input,.form-card select,.card-info input{
+  width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-md);
+  background:var(--input);outline:none;transition:.2s;
+}
+.form-card input:focus,.form-card select:focus,.card-info input:focus{
+  border-color:var(--primary);box-shadow:0 0 0 4px rgba(109,74,255,.15);
+}
+input:disabled{opacity:.65}
 
-        .auth-container {
-            background: rgba(255,255,255,0.98);
-            padding: 30px 24px;
-            border-radius: 32px;
-            width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
-        }
+/* Seletor de mês */
+.month-selector-wrapper,.shopping-month-wrapper{margin-top:16px}
+.month-selector-label,.shopping-month-label{
+  display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;
+}
+#month-filter,#filtro-mes{
+  width:100%;padding:15px 18px;border-radius:var(--r-md);border:1.5px solid var(--line);
+  background:var(--tint-violet);font-weight:800;font-size:16px;outline:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236d4aff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 18px center;
+}
 
-        body.dark .auth-container {
-            background: #1e1e2f;
-            color: #e0e0e0;
-        }
+/* Salário / resumo */
+.salary-area{align-items:stretch}
+#salary-input{
+  flex:2;min-width:0;padding:14px 16px!important;border-radius:var(--r-md)!important;
+  border:1.5px solid var(--line)!important;background:var(--input);outline:none;font-weight:700;
+}
+#salary-input:focus{border-color:var(--primary)!important;box-shadow:0 0 0 4px rgba(109,74,255,.15)}
+.salary-area button{
+  background:var(--grad)!important;color:#fff;border-radius:var(--r-md)!important;
+  padding:0 22px!important;font-weight:800;box-shadow:0 10px 22px rgba(109,74,255,.3);
+}
+#salary-display,#balance-display,#pending-balance-display{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--card-2);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:13px 16px;margin-top:10px!important;font-weight:800;font-size:14.5px!important;
+  font-variant-numeric:tabular-nums;
+}
+#salary-display{color:var(--ink)}
+#balance-display{color:var(--mint-dark)!important}
+body.dark #balance-display{color:var(--mint)!important}
+#pending-balance-display{color:var(--danger)!important}
+#btn-edit-salary,#btn-fix-salary{
+  flex:1;padding:13px 16px!important;border-radius:var(--r-md)!important;font-weight:800;font-size:13px;letter-spacing:.03em;
+}
+#btn-edit-salary{background:var(--tint-amber)!important;color:#b97a06!important}
+body.dark #btn-edit-salary{color:var(--amber)!important}
+#btn-fix-salary{background:var(--tint-green)!important;color:var(--mint-dark)!important}
+body.dark #btn-fix-salary{color:var(--mint)!important}
 
-        .auth-tabs {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-            background: #f1f3f5;
-            border-radius: 40px;
-            padding: 4px;
-        }
+/* Barra de progresso (resumo do mês) */
+.month-progress{margin-top:16px}
+.month-progress .mp-head{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:7px}
+.month-progress .mp-head b{color:var(--ink)}
+.mp-track{height:10px;border-radius:99px;background:var(--card-2);border:1px solid var(--line);overflow:hidden}
+.mp-fill{height:100%;width:0;border-radius:99px;background:var(--grad-money);transition:width .6s cubic-bezier(.2,.8,.3,1)}
 
-        body.dark .auth-tabs {
-            background: #2a2a3a;
-        }
+/* ---------- Botões de ação / filtros ---------- */
+.action-buttons{display:flex;gap:10px;margin:4px 0 16px}
+.btn-action{
+  flex:1;padding:15px 8px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--line);
+  font-weight:800;font-size:13.5px;letter-spacing:.04em;color:var(--muted);box-shadow:var(--shadow);transition:.2s;
+}
+.btn-action-primary{background:var(--grad);color:#fff;border:none;box-shadow:0 12px 26px rgba(109,74,255,.32)}
+.btn-action.is-active{outline:2.5px solid var(--primary);outline-offset:-2.5px;color:var(--ink)}
+.btn-action-primary.is-active{outline-color:#fff;color:#fff}
 
-        .auth-tab {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            background: transparent;
-            font-weight: 600;
-            border-radius: 40px;
-            cursor: pointer;
-            transition: 0.2s;
-            color: #5f5f7a;
-        }
+.btn-small{
+  padding:11px 16px;border-radius:var(--r-pill);font-weight:800;font-size:12.5px;letter-spacing:.03em;
+  color:#fff;box-shadow:0 6px 16px rgba(23,16,64,.14);transition:.15s;
+}
+.bg-azul{background:linear-gradient(135deg,var(--sky),#2563eb)}
+.bg-verde{background:var(--grad-money)}
+.bg-vermelho{background:linear-gradient(135deg,#f0506e,#e11d48)}
+.bg-lilas{background:var(--grad)}
+.bg-laranja{background:linear-gradient(135deg,var(--amber),#f97316)}
 
-        body.dark .auth-tab {
-            color: #aaa;
-        }
+/* ---------- Contas ---------- */
+#bills-container{display:grid;gap:12px}
+@media(min-width:760px){#bills-container{grid-template-columns:1fr 1fr}}
+.bill-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:16px 18px;box-shadow:var(--shadow);display:flex;justify-content:space-between;
+  align-items:center;gap:14px;position:relative;overflow:hidden;animation:rise .35s both;
+}
+.bill-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--amber)}
+.bill-card.pago::before{background:var(--mint)}
+.bill-card>div:first-child{font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.55;font-variant-numeric:tabular-nums}
+.bill-card>div:first-child strong{font-family:var(--font-display);font-size:16.5px;color:var(--ink);letter-spacing:-.2px}
+.bill-card>div:last-child{display:flex;flex-direction:column;gap:7px;flex:none}
+.btn-pay-mini,.btn-edit-small,.btn-delete-small{
+  padding:9px 14px;border-radius:var(--r-pill);font-weight:800;font-size:11.5px;letter-spacing:.06em;min-height:36px;
+}
+.btn-pay-mini{background:var(--grad-money);color:#fff;box-shadow:0 6px 16px rgba(11,191,138,.3)}
+.btn-edit-small{background:var(--tint-violet);color:var(--primary-dark)}
+body.dark .btn-edit-small{color:#b79cff}
+.btn-delete-small{background:var(--tint-red);color:var(--danger)}
+#bill-form button{margin-top:14px;font-weight:800;letter-spacing:.08em;border-radius:var(--r-md)!important;background:var(--grad-money)!important;box-shadow:0 10px 22px rgba(11,191,138,.3)}
+#bill-form input{margin:0 0 10px!important;padding:14px 16px!important;width:100%}
+.edit-actions{display:flex;gap:10px;margin-top:18px}
+.btn-save,.btn-cancel{flex:1;padding:15px;border-radius:var(--r-md);font-weight:800;font-size:13px;letter-spacing:.04em}
+.btn-save{background:var(--grad);color:#fff;box-shadow:0 10px 22px rgba(109,74,255,.3)}
+.btn-cancel{background:var(--card-2);border:1px solid var(--line);color:var(--muted)}
 
-        .auth-tab.active {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 2px 8px rgba(108,92,231,0.3);
-        }
+/* Insight / próximos (mantidos no código) */
+.insight-card{background:var(--grad);color:#fff;border-radius:var(--r-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.insight-title{font-size:11.5px;font-weight:800;letter-spacing:.14em;opacity:.85}
+.insight-value{font-family:var(--font-display);font-size:22px;font-weight:800;margin:6px 0 2px}
+.upcoming-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.upcoming-item:last-child{border-bottom:none}
+.expense-stats{display:flex;justify-content:space-between;align-items:center}
+.expense-stats .value{font-family:var(--font-display);font-size:22px;font-weight:800}
+.trend-down{color:var(--mint-dark);font-weight:800}
 
-        .auth-form input {
-            width: 100%;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 28px;
-            font-size: 1rem;
-            background: #f8fafc;
-        }
+/* ---------- Lista de compras ---------- */
+.card-info p{margin-top:10px;font-weight:700;color:var(--muted);font-size:14px}
+.card-info p strong{color:var(--ink);font-variant-numeric:tabular-nums}
+#saldo-alim{border-radius:var(--r-md)!important;padding:14px 16px!important;border:1.5px solid var(--line)!important;background:var(--input);font-weight:700;min-width:0}
+.menu-topo{margin:4px 0 16px}
+.menu-topo .item-compra{background:var(--card)}
+.total-preview-box{
+  margin-top:18px;border-radius:var(--r-md);padding:16px 18px;color:#fff;
+  background:linear-gradient(135deg,#141033,#3b1470);display:flex;justify-content:space-between;align-items:center;
+}
+.total-preview-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.total-preview-value{font-family:var(--font-display);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.btn-save-compra{
+  width:100%;margin-top:14px;padding:16px;border-radius:var(--r-md);background:var(--grad-money);
+  color:#fff;font-weight:800;letter-spacing:.06em;box-shadow:0 10px 22px rgba(11,191,138,.3);
+}
+.btn-cancel-compra{
+  width:100%;margin-top:10px;padding:14px;border-radius:var(--r-md);
+  background:var(--tint-red);color:var(--danger);font-weight:800;
+}
+#lista-compras{display:grid;gap:12px;margin-top:4px}
+@media(min-width:760px){#lista-compras{grid-template-columns:1fr 1fr}}
+.item-compra{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;animation:rise .35s both;
+}
+.item-compra::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--amber)}
+.item-compra.pago::before{background:var(--mint)}
+.item-compra strong{font-family:var(--font-display);font-size:16.5px;letter-spacing:-.2px}
+.item-compra span{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 
-        .btn-auth {
-            width: 100%;
-            padding: 14px;
-            border-radius: 40px;
-            background: var(--primary);
-            color: white;
-            font-weight: bold;
-            border: none;
-            font-size: 1rem;
-            cursor: pointer;
-        }
+/* ---------- Calculadora ---------- */
+.calculator-container{display:flex;justify-content:center;padding-top:28px}
+.calc-card{
+  width:100%;max-width:400px;background:linear-gradient(165deg,#191238,#0d0a24);
+  border:1px solid rgba(155,93,229,.35);border-radius:30px;padding:24px 20px;
+  box-shadow:var(--shadow-lg);color:#fff;
+}
+.calc-display{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-lg);
+  padding:26px 20px;font-family:var(--font-display);font-size:clamp(30px,9vw,42px);font-weight:800;
+  text-align:right;letter-spacing:-.5px;min-height:96px;display:flex;align-items:center;justify-content:flex-end;
+  overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums;margin-bottom:18px;
+}
+.calc-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.calc-btn{
+  height:64px;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;
+  font-family:var(--font-display);font-size:21px;font-weight:700;transition:.15s;
+}
+.calc-btn:hover{background:rgba(255,255,255,.15)}
+.calc-btn.op{background:rgba(109,74,255,.28);color:#c4b0ff}
+.calc-btn.clear{background:rgba(240,80,110,.22);color:#ff9db1}
+.calc-btn.equal{background:var(--grad);box-shadow:0 10px 24px rgba(109,74,255,.45)}
+.calc-buttons .calc-btn:nth-child(17){grid-column:span 2}
+.calc-card .btn-small{background:var(--grad)!important;padding:13px 26px}
 
-        .whatsapp-btn {
-            display: block;
-            text-align: center;
-            background: #25d366;
-            color: white;
-            padding: 12px;
-            border-radius: 40px;
-            text-decoration: none;
-            margin-top: 20px;
-            font-weight: bold;
-        }
+/* ---------- Navegação inferior (flutuante) ---------- */
+.bottom-nav{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:90;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(560px,calc(100% - 24px));display:flex;gap:6px;padding:7px;
+  background:var(--nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow-lg);
+}
+.nav-item{
+  flex:1;padding:13px 6px;border-radius:19px;font-weight:800;font-size:12.5px;
+  color:var(--muted);transition:.2s;line-height:1.25;
+}
+.nav-item.active{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(109,74,255,.35)}
 
-        /* MAIN APP LAYOUT */
-        .container, .shopping-container, .calculator-container {
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 20px 16px 30px;
-        }
+/* ---------- Toast e modal ---------- */
+.toast-msg{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:1200;max-width:calc(100% - 32px);
+  bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#171233;color:#fff;padding:14px 22px;border-radius:var(--r-pill);
+  font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);text-align:center;animation:rise .3s both;
+}
+body.dark .toast-msg{background:#eef0ff;color:#171233}
+.modal-overlay{
+  position:fixed;inset:0;z-index:1300;background:rgba(10,6,32,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  width:100%;max-width:360px;background:var(--card);color:var(--ink);border-radius:24px;
+  padding:26px 22px 20px;box-shadow:var(--shadow-lg);animation:rise .3s both;text-align:center;
+}
+.modal-box p{font-weight:700;font-size:15.5px;margin-bottom:16px;word-break:break-word}
+.modal-box input{
+  width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-md);
+  background:var(--input);outline:none;margin-bottom:16px;font-weight:700;text-align:center;
+}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:14px;border-radius:var(--r-md);font-weight:800;font-size:14px}
+.modal-ok{background:var(--grad);color:#fff}
+.modal-cancel{background:var(--card-2);border:1px solid var(--line);color:var(--muted)}
 
-        .welcome-header {
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-        .greeting {
-            font-size: 28px;
-            font-weight: 700;
-        }
-
-        /* Botão Menu */
-        .menu-btn {
-            background: rgba(108,92,231,0.2);
-            border: none;
-            font-size: 28px;
-            cursor: pointer;
-            padding: 8px 12px;
-            border-radius: 40px;
-            transition: 0.2s;
-            color: var(--primary);
-        }
-        .menu-btn:hover {
-            background: rgba(108,92,231,0.4);
-        }
-        .menu-dropdown {
-            position: absolute;
-            top: 70px;
-            right: 20px;
-            background: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-            z-index: 200;
-            overflow: hidden;
-            display: none;
-            flex-direction: column;
-            min-width: 150px;
-        }
-        .menu-dropdown button {
-            padding: 12px 20px;
-            background: none;
-            border: none;
-            text-align: left;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: 0.1s;
-        }
-        .menu-dropdown button:hover {
-            background: rgba(108,92,231,0.1);
-        }
-        body.dark .menu-dropdown button:hover {
-            background: rgba(108,92,231,0.3);
-        }
-        .menu-dropdown.show {
-            display: flex;
-        }
-
-        .insight-card {
-            background: linear-gradient(120deg, #6c5ce7, #8176e6);
-            border-radius: 28px;
-            padding: 20px;
-            color: white;
-            box-shadow: 0 10px 20px rgba(108,92,231,0.25);
-            margin-bottom: 24px;
-        }
-
-        .balance-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .balance-item {
-            background: var(--card-bg);
-            padding: 16px;
-            border-radius: 24px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
-            border: 1px solid #edf2f7;
-        }
-
-        .balance-label {
-            font-size: 14px;
-            color: #64748b;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-        }
-        body.dark .balance-label {
-            color: #aaa;
-        }
-
-        .edit-balance {
-            background: none;
-            border: none;
-            color: #94a3b8;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .balance-amount {
-            font-size: 22px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-        body.dark .balance-amount {
-            color: #e0e0e0;
-        }
-        .balance-amount.negative {
-            color: var(--danger);
-        }
-
-        .upcoming-list {
-            background: var(--card-bg);
-            border-radius: 28px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            margin-bottom: 24px;
-        }
-
-        .upcoming-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        body.dark .upcoming-item {
-            border-bottom-color: #333;
-        }
-
-        .expense-stats {
-            background: var(--card-bg);
-            border-radius: 28px;
-            padding: 20px;
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .admin-card {
-            background: var(--card-bg);
-            border-radius: 28px;
-            padding: 18px;
-            margin-bottom: 20px;
-        }
-
-        /* MELHORIA: Seletor de mês mais visível (Contas do Mês) */
-        .month-selector-wrapper {
-            margin: 12px 0 18px 0;
-            padding: 16px;
-            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(163,99,217,0.1));
-            border-radius: 20px;
-            border: 2px solid rgba(108,92,231,0.2);
-        }
-
-        body.dark .month-selector-wrapper {
-            background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(163,99,217,0.15));
-            border: 2px solid rgba(108,92,231,0.3);
-        }
-
-        .month-selector-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #64748b;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        body.dark .month-selector-label {
-            color: #aaa;
-        }
-
-        #month-filter {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 18px;
-            font-weight: 700;
-            border: 2px solid var(--primary);
-            border-radius: 16px;
-            background: var(--card-bg);
-            color: #1a1a2e;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 2px 8px rgba(108,92,231,0.15);
-        }
-
-        body.dark #month-filter {
-            background: #2a2a3a;
-            color: #e0e0e0;
-            border-color: var(--secondary);
-        }
-
-        #month-filter:hover {
-            border-color: var(--primary-dark);
-            box-shadow: 0 4px 12px rgba(108,92,231,0.25);
-            transform: translateY(-1px);
-        }
-
-        #month-filter:focus {
-            outline: none;
-            border-color: var(--primary-dark);
-            box-shadow: 0 4px 16px rgba(108,92,231,0.3);
-        }
-
-        /* MELHORIA: Seletor de mês mais visível (Lista de Compras) */
-        .shopping-month-wrapper {
-            margin: 12px 0 16px 0;
-            padding: 14px;
-            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(163,99,217,0.1));
-            border-radius: 16px;
-            border: 2px solid rgba(108,92,231,0.2);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        body.dark .shopping-month-wrapper {
-            background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(163,99,217,0.15));
-            border: 2px solid rgba(108,92,231,0.3);
-        }
-
-        .shopping-month-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        body.dark .shopping-month-label {
-            color: #aaa;
-        }
-
-        #filtro-mes {
-            width: 100%;
-            padding: 12px 16px;
-            font-size: 16px;
-            font-weight: 700;
-            border: 2px solid var(--primary);
-            border-radius: 12px;
-            background: var(--card-bg);
-            color: #1a1a2e;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 2px 8px rgba(108,92,231,0.15);
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c5ce7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            background-size: 16px;
-        }
-
-        body.dark #filtro-mes {
-            background-color: #2a2a3a;
-            color: #e0e0e0;
-            border-color: var(--secondary);
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a29bfe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-        }
-
-        #filtro-mes:hover {
-            border-color: var(--primary-dark);
-            box-shadow: 0 4px 12px rgba(108,92,231,0.25);
-        }
-
-        #filtro-mes:focus {
-            outline: none;
-            border-color: var(--primary-dark);
-            box-shadow: 0 4px 16px rgba(108,92,231,0.3);
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 12px;
-            margin: 16px 0 20px;
-        }
-
-        .btn-action {
-            flex: 1;
-            padding: 12px;
-            border-radius: 40px;
-            border: none;
-            font-weight: bold;
-            background: #f1f3f5;
-            cursor: pointer;
-        }
-        body.dark .btn-action {
-            background: #2a2a3a;
-            color: #e0e0e0;
-        }
-
-        .btn-action-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .form-card {
-            background: var(--card-bg);
-            border-radius: 28px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        /* MELHORIA: Formulário de Compras (Adicionar/Editar) mais visível e maior */
-        .edit-shopping-form {
-            padding: 28px 24px;
-            border: 2px solid var(--primary);
-            box-shadow: 0 8px 24px rgba(108,92,231,0.15);
-            margin-bottom: 24px;
-        }
-        .edit-shopping-form h3 {
-            text-align: center;
-            margin-bottom: 24px;
-            color: var(--primary);
-            font-weight: 800;
-            font-size: 1.4rem;
-        }
-        .edit-shopping-form label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 700;
-            font-size: 1rem;
-            color: #64748b;
-        }
-        body.dark .edit-shopping-form label {
-            color: #cbd5e1;
-        }
-        .edit-shopping-form input[type="text"],
-        .edit-shopping-form input[type="number"],
-        .edit-shopping-form select {
-            width: 100%;
-            padding: 16px;
-            margin-bottom: 20px;
-            border: 2px solid #e2e8f0;
-            border-radius: 16px;
-            font-size: 1.15rem;
-            background: #f8fafc;
-            transition: all 0.2s;
-            color: #1a1a2e;
-        }
-        body.dark .edit-shopping-form input[type="text"],
-        body.dark .edit-shopping-form input[type="number"],
-        body.dark .edit-shopping-form select {
-            background: #2a2a3a;
-            color: #e0e0e0;
-            border-color: #475569;
-        }
-        .edit-shopping-form input[type="text"]:focus,
-        .edit-shopping-form input[type="number"]:focus,
-        .edit-shopping-form select:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(108,92,231,0.15);
-        }
-        .edit-shopping-form .total-preview-box {
-            background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(163,99,217,0.1));
-            padding: 16px;
-            border-radius: 16px;
-            border: 2px solid rgba(108,92,231,0.2);
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        body.dark .edit-shopping-form .total-preview-box {
-            background: linear-gradient(135deg, rgba(108,92,231,0.15), rgba(163,99,217,0.15));
-            border-color: rgba(108,92,231,0.3);
-        }
-        .edit-shopping-form .total-preview-label {
-            font-size: 0.9rem;
-            color: #64748b;
-            font-weight: 600;
-        }
-        body.dark .edit-shopping-form .total-preview-label {
-            color: #cbd5e1;
-        }
-        .edit-shopping-form .total-preview-value {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--primary);
-            margin-top: 4px;
-        }
-        .edit-shopping-form .btn-save-compra {
-            width: 100%;
-            padding: 16px;
-            font-size: 1.1rem;
-            border-radius: 40px;
-            font-weight: 800;
-            border: none;
-            cursor: pointer;
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 4px 12px rgba(108,92,231,0.3);
-            transition: transform 0.1s, background 0.2s;
-        }
-        .edit-shopping-form .btn-save-compra:hover {
-            background: var(--primary-dark);
-        }
-        .edit-shopping-form .btn-save-compra:active {
-            transform: scale(0.97);
-        }
-        .edit-shopping-form .btn-cancel-compra {
-            width: 100%;
-            padding: 16px;
-            font-size: 1.1rem;
-            border-radius: 40px;
-            font-weight: 800;
-            border: none;
-            cursor: pointer;
-            background: #f1f3f5;
-            color: #64748b;
-            margin-top: 10px;
-            transition: transform 0.1s, background 0.2s;
-        }
-        body.dark .edit-shopping-form .btn-cancel-compra {
-            background: #2a2a3a;
-            color: #cbd5e1;
-        }
-        .edit-shopping-form .btn-cancel-compra:hover {
-            background: #e2e8f0;
-        }
-        body.dark .edit-shopping-form .btn-cancel-compra:hover {
-            background: #334155;
-        }
-        .edit-shopping-form .btn-cancel-compra:active {
-            transform: scale(0.97);
-        }
-
-        /* MELHORIA: Janela Editar Conta mais visível e maior */
-        #edit-form {
-            padding: 28px 24px;
-            border: 2px solid var(--primary);
-            box-shadow: 0 8px 24px rgba(108,92,231,0.15);
-        }
-        #edit-form h3 {
-            font-size: 1.5rem;
-            text-align: center;
-            margin-bottom: 24px;
-            color: var(--primary);
-            font-weight: 800;
-        }
-        #edit-form label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 700;
-            font-size: 1rem;
-            color: #64748b;
-        }
-        body.dark #edit-form label {
-            color: #cbd5e1;
-        }
-        #edit-form input[type="text"],
-        #edit-form input[type="date"],
-        #edit-form input[type="number"] {
-            width: 100%;
-            padding: 16px;
-            margin-bottom: 20px;
-            border: 2px solid #e2e8f0;
-            border-radius: 16px;
-            font-size: 1.15rem;
-            background: #f8fafc;
-            transition: all 0.2s;
-        }
-        body.dark #edit-form input[type="text"],
-        body.dark #edit-form input[type="date"],
-        body.dark #edit-form input[type="number"] {
-            background: #2a2a3a;
-            color: #e0e0e0;
-            border-color: #475569;
-        }
-        #edit-form input[type="text"]:focus,
-        #edit-form input[type="date"]:focus,
-        #edit-form input[type="number"]:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(108,92,231,0.15);
-        }
-        #edit-form .edit-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 8px;
-        }
-        #edit-form .btn-save {
-            flex: 2;
-            padding: 16px;
-            border-radius: 40px;
-            background: var(--success);
-            color: white;
-            font-weight: 800;
-            font-size: 1.1rem;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,184,148,0.3);
-            transition: transform 0.1s, background 0.2s;
-        }
-        #edit-form .btn-save:hover {
-            background: #00a383;
-        }
-        #edit-form .btn-save:active {
-            transform: scale(0.97);
-        }
-        #edit-form .btn-cancel {
-            flex: 1;
-            padding: 16px;
-            border-radius: 40px;
-            background: #f1f3f5;
-            color: #64748b;
-            font-weight: 800;
-            font-size: 1.1rem;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
-        }
-        body.dark #edit-form .btn-cancel {
-            background: #2a2a3a;
-            color: #cbd5e1;
-        }
-        #edit-form .btn-cancel:hover {
-            background: #e2e8f0;
-        }
-        body.dark #edit-form .btn-cancel:hover {
-            background: #334155;
-        }
-        #edit-form .btn-cancel:active {
-            transform: scale(0.97);
-        }
-
-        .bill-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            border-left: 5px solid #e2e8f0;
-        }
-
-        .bill-card.pago { border-left-color: var(--success); }
-        .bill-card.pendente { border-left-color: var(--danger); }
-
-        .btn-pay-mini {
-            background: var(--success);
-            border: none;
-            color: white;
-            padding: 6px 14px;
-            border-radius: 30px;
-            cursor: pointer;
-        }
-
-        /* BARRA INFERIOR - apenas 3 botões: Contas do Mês, Calculadora, Lista de Compras */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(255,255,255,0.96);
-            backdrop-filter: blur(12px);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 12px 24px;
-            border-top: 1px solid rgba(0,0,0,0.05);
-            max-width: 500px;
-            margin: 0 auto;
-            width: 100%;
-            z-index: 99;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: none;
-            border: none;
-            font-size: 12px;
-            color: #7f8c8d;
-            font-weight: 500;
-            gap: 4px;
-            cursor: pointer;
-        }
-
-        .nav-item.active {
-            color: var(--primary);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        /* CALCULADORA */
-        .calculator-container {
-            background: #f0f2f5;
-            min-height: 70vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        body.dark .calculator-container {
-            background: #121212;
-        }
-        .calc-card {
-            background: #1e293b;
-            border-radius: 48px;
-            padding: 24px;
-            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
-        }
-        .calc-display {
-            background: #0f172a;
-            border-radius: 32px;
-            padding: 20px;
-            text-align: right;
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 20px;
-            min-height: 85px;
-            font-family: monospace;
-        }
-        .calc-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
-        .calc-btn {
-            background: #334155;
-            border: none;
-            padding: 18px 0;
-            border-radius: 40px;
-            font-size: 1.4rem;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-        }
-        .calc-btn.op { background: var(--primary); }
-        .calc-btn.equal { background: var(--success); grid-column: span 2; }
-        .calc-btn.clear { background: var(--danger); grid-column: span 2; }
-        @media (max-width: 480px) { .calc-btn { padding: 14px 0; font-size: 1.2rem; } }
-
-        /* LISTA DE COMPRAS */
-        .card-info, .menu-topo, .item-compra { background: white; border-radius: 20px; padding: 12px; margin-bottom: 12px; }
-        .btn-small { padding: 8px 12px; border-radius: 30px; font-size: 0.7rem; border: none; cursor: pointer; }
-        .bg-azul { background: #2196F3; color:white; }
-        .bg-verde { background: #4CAF50; color:white; }
-        .bg-vermelho { background: #f44336; color:white; }
-        .bg-lilas { background: #9c27b0; color:white; }
-        .bg-laranja { background: #ff9800; color:white; }
-        .input-row { display: flex; gap: 8px; margin-top: 8px; }
-        .sync-status { font-size: 11px; text-align: center; margin-top: 8px; color: #5f5f7a; }
-        .btn-edit-small { background: #f1c40f; border: none; padding: 6px 12px; border-radius: 20px; font-weight: bold; cursor: pointer; }
-        .btn-delete-small { background: var(--danger); color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; }
-        .toast-msg { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #323232; color: white; padding: 8px 16px; border-radius: 40px; font-size: 14px; z-index: 200; opacity: 0.9; }
     </style>
 </head>
 <body class="light">
@@ -1152,9 +653,18 @@
             messagingSenderId: "508965274192",
             appId: "1:508965274192:web:a22c404693bed8dd650755"
         };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const auth = firebase.auth();
+        // Se o SDK do Firebase não carregar (sem internet), a interface continua
+        // funcionando e o login avisa o erro em vez de travar a página.
+        let db, auth;
+        if (window.firebase) {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            auth = firebase.auth();
+        } else {
+            const semConexao = () => Promise.reject(new Error('Sem conexão com o Firebase. Verifique a internet e recarregue.'));
+            auth = { onAuthStateChanged: cb => cb(null), signInWithEmailAndPassword: semConexao, createUserWithEmailAndPassword: semConexao, signOut: () => Promise.resolve() };
+            db = { collection: () => ({ doc: () => ({ collection: () => ({ get: semConexao, doc: () => ({ get: semConexao, set: semConexao, delete: semConexao }) }), get: semConexao, set: semConexao }) }) };
+        }
 
         let currentUser = null;
         let bills = [], salaries = {}, extraBalances = { wallet: 2698, checking: 10773, credit: -1390, invest: 49734 };
@@ -1196,11 +706,30 @@
         window.calcResult = function() {
             try {
                 let expr = calcExpression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-                let result = eval(expr);
-                calcExpression = String(result);
+                let result = calcEval(expr);
+                if (result === null || !isFinite(result)) throw new Error('inválido');
+                calcExpression = String(Math.round(result * 1e10) / 1e10);
                 updateCalcDisplay();
             } catch(e) { calcExpression = "Erro"; updateCalcDisplay(); setTimeout(()=>{ calcClear(); }, 1000); }
         };
+        function calcEval(expr){
+            let i = 0;
+            function parseExpr(){ let v = parseTerm(); while(expr[i]==='+'||expr[i]==='-'){ const op=expr[i++]; const r=parseTerm(); v = op==='+' ? v+r : v-r; } return v; }
+            function parseTerm(){ let v = parseFactor(); while(expr[i]==='*'||expr[i]==='/'||expr[i]==='%'){ const op=expr[i++]; const r=parseFactor(); v = op==='*' ? v*r : op==='/' ? v/r : v%r; } return v; }
+            function parseFactor(){
+                if(expr[i]==='-'){ i++; return -parseFactor(); }
+                if(expr[i]==='+'){ i++; return parseFactor(); }
+                if(expr[i]==='('){ i++; const v=parseExpr(); if(expr[i]!==')') throw new Error(')'); i++; return v; }
+                const m = /^[0-9]*\.?[0-9]+/.exec(expr.slice(i));
+                if(!m) throw new Error('número');
+                i += m[0].length; return parseFloat(m[0]);
+            }
+            expr = expr.replace(/\s+/g,'');
+            if(!expr) return null;
+            const v = parseExpr();
+            if(i !== expr.length) throw new Error('fim');
+            return v;
+        }
 
         // ==================== AUTENTICAÇÃO ====================
         window.switchAuthTab = function(tab) {
@@ -1210,14 +739,14 @@
             document.getElementById('register-form').classList.toggle('hidden', tab!=='register');
         };
         async function handleLogin(e){ e.preventDefault(); const email=document.getElementById('login-email').value, pass=document.getElementById('login-pass').value;
-            try{ await auth.signInWithEmailAndPassword(email,pass); } catch(err){ alert("Erro: "+err.message); } }
+            try{ await auth.signInWithEmailAndPassword(email,pass); } catch(err){ appAlert("Erro: "+err.message); } }
         async function handleRegister(e){ e.preventDefault();
             const name=document.getElementById('register-name').value, email=document.getElementById('register-email').value, pass=document.getElementById('register-pass').value, conf=document.getElementById('register-confirm').value;
-            if(pass!==conf) return alert("Senhas não conferem");
+            if(pass!==conf) return appAlert("Senhas não conferem");
             const cred = await auth.createUserWithEmailAndPassword(email,pass);
             await cred.user.updateProfile({displayName: name});
             await db.collection('users').doc(cred.user.uid).set({displayName:name, email});
-            alert("Cadastro ok! Faça login.");
+            appAlert("Cadastro ok! Faça login.");
         }
         async function handleLogout() {
             try {
@@ -1233,7 +762,7 @@
                 bills = [];
                 compras = [];
                 salaries = {};
-            } catch(e) { console.error(e); alert("Erro ao sair"); }
+            } catch(e) { console.error(e); appAlert("Erro ao sair"); }
         }
         window.handleLogin = handleLogin; window.handleRegister = handleRegister; window.handleLogout = handleLogout;
 
@@ -1258,7 +787,7 @@
             document.getElementById('invest-balance').innerHTML = `R$ ${(extraBalances.invest||0).toFixed(2)}`;
         }
         window.editExtraBalance = async function(type){
-            let val = parseFloat(prompt(`Novo valor para ${type}:`, extraBalances[type]||0));
+            let val = parseFloat(await appPrompt(`Novo valor para ${type}:`, extraBalances[type]||0));
             if(!isNaN(val)){ extraBalances[type]=val; await db.collection('users').doc(currentUser.uid).collection('appData').doc('extraBalances').set(extraBalances); renderBalanceCards(); }
         };
         async function setSalary(){ const month=document.getElementById('month-filter').value; const val=parseFloat(document.getElementById('salary-input').value); if(isNaN(val)) return; salaries[month]=val; if(currentUser) await db.collection('users').doc(currentUser.uid).collection('appData').doc('salaries').set(salaries); renderBills(); disableSalaryEditMode();}
@@ -1271,7 +800,7 @@
         async function fixSalary(){
             const month = document.getElementById('month-filter').value;
             const newSalary = parseFloat(document.getElementById('salary-input').value);
-            if(isNaN(newSalary)) return alert("Valor inválido!");
+            if(isNaN(newSalary)) return appAlert("Valor inválido!");
             salaries[month] = newSalary;
             if(currentUser) await db.collection('users').doc(currentUser.uid).collection('appData').doc('salaries').set(salaries);
             renderBills();
@@ -1286,7 +815,7 @@
         async function saveBill(){ const name=document.getElementById('bill-name').value, date=document.getElementById('bill-date').value, value=parseFloat(document.getElementById('bill-value').value); if(!name||!date||isNaN(value)) return; const newBill={ id:Date.now(), name, date, value, status:'pendente', month:date.split('-')[1] }; bills.push(newBill); await syncBill(newBill,'set'); renderBills(); toggleForm(); }
         async function syncBill(bill,op){ if(!currentUser) return; const ref=db.collection('users').doc(currentUser.uid).collection('bills').doc(String(bill.id)); if(op==='delete') await ref.delete(); else await ref.set(bill);}
         async function markAsPaid(id){ const bill=bills.find(b=>b.id===id); if(!bill) return; bill.status='pago'; const nextDate=new Date(bill.date); nextDate.setMonth(nextDate.getMonth()+1); const newBill={...bill, id:Date.now()+1, date:nextDate.toISOString().split('T')[0], status:'pendente', month:String(nextDate.getMonth()+1).padStart(2,'0')}; bills.push(newBill); await syncBill(bill,'set'); await syncBill(newBill,'set'); renderBills();}
-        async function deleteBill(id){ if(!confirm("Excluir?")) return; bills=bills.filter(b=>b.id!==id); await syncBill({id},'delete'); renderBills();}
+        async function deleteBill(id){ if(!(await appConfirm("Excluir?"))) return; bills=bills.filter(b=>b.id!==id); await syncBill({id},'delete'); renderBills();}
         function renderBills(){ 
             const month=document.getElementById('month-filter').value; 
             const salary=salaries[month]||0; 
@@ -1411,7 +940,7 @@
             const unidade = document.getElementById('unidade-compra').value; 
             const mes = document.getElementById('filtro-mes').value; 
             
-            if(!nome || isNaN(valor) || isNaN(qtd)) return alert("Preencha corretamente todos os campos!"); 
+            if(!nome || isNaN(valor) || isNaN(qtd)) return appAlert("Preencha corretamente todos os campos!"); 
             
             const id = editShoppingIdx !== null ? compras[editShoppingIdx].id : Date.now();
             const nova = { id, nome, valor, qtd, unidade, total: valor*qtd, pago: false, mes }; 
@@ -1489,13 +1018,87 @@
             showToast("Pagamento registrado! Botões PAGAR e EDITAR ocultos."); 
         }
         
-        async function fixarSaldoAlimentacao(){ const mes = document.getElementById('filtro-mes').value; const valor = parseFloat(document.getElementById('saldo-alim').value); if(isNaN(valor)){ alert("Digite um valor numérico válido!"); return; } saldosMensais[mes] = valor; await saveShoppingData(); renderListaCompras(); showToast(`Saldo de alimentação fixado em R$ ${valor.toFixed(2)} para ${mes}/2025`); }
+        async function fixarSaldoAlimentacao(){ const mes = document.getElementById('filtro-mes').value; const valor = parseFloat(document.getElementById('saldo-alim').value); if(isNaN(valor)){ appAlert("Digite um valor numérico válido!"); return; } saldosMensais[mes] = valor; await saveShoppingData(); renderListaCompras(); showToast(`Saldo de alimentação fixado em R$ ${valor.toFixed(2)} para ${mes}/2025`); }
         function editarSaldoAlimentacao(){ document.getElementById('saldo-alim').disabled = false; document.getElementById('btn-fixar-alim').style.display = 'block'; document.getElementById('btn-editar-alim').style.display = 'none'; document.getElementById('saldo-alim').focus(); }
         function showTabShopping(type){ if(type==='pago') renderListaCompras('pago'); else if(type==='n-pago') renderListaCompras('n-pago'); else renderListaCompras('todos'); }
         window.fixarSaldoAlimentacao = fixarSaldoAlimentacao;
         window.editarSaldoAlimentacao = editarSaldoAlimentacao;
 
         auth.onAuthStateChanged(async (user)=>{ if(user){ currentUser=user; document.getElementById('greeting-name').innerHTML=`Olá, ${user.displayName||user.email.split('@')[0]}`; document.getElementById('auth-screen').style.display='none'; document.getElementById('main-app').style.display='block'; document.getElementById('bottom-nav').style.display='flex'; await loadFromFirestore(); renderBills(); } else { document.getElementById('auth-screen').style.display='flex'; document.getElementById('main-app').style.display='none'; document.getElementById('shopping-section').style.display='none'; document.getElementById('calculator-section').style.display='none'; document.getElementById('bottom-nav').style.display='none'; } });
+    </script>
+
+    <!-- Modal do app (substitui alert/confirm/prompt nativos) -->
+    <div class="modal-overlay" id="app-modal">
+        <div class="modal-box">
+            <p id="app-modal-msg"></p>
+            <input id="app-modal-input" type="number" step="0.01" style="display:none">
+            <div class="modal-actions">
+                <button class="modal-cancel" id="app-modal-cancel" style="display:none">Cancelar</button>
+                <button class="modal-ok" id="app-modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ===== Modal na página (mesmas mensagens/fluxos do original) =====
+        let modalResolve = null;
+        function openModal(msg, mode, value){
+            return new Promise(resolve=>{
+                modalResolve = resolve;
+                document.getElementById('app-modal-msg').textContent = msg;
+                const input = document.getElementById('app-modal-input');
+                input.style.display = mode==='prompt' ? 'block' : 'none';
+                if(mode==='prompt'){ input.value = value; setTimeout(()=>{input.focus(); input.select();},50); }
+                document.getElementById('app-modal-cancel').style.display = mode==='alert' ? 'none' : 'block';
+                document.getElementById('app-modal').classList.add('show');
+            });
+        }
+        function closeModal(result){
+            document.getElementById('app-modal').classList.remove('show');
+            if(modalResolve){ modalResolve(result); modalResolve = null; }
+        }
+        document.getElementById('app-modal-ok').addEventListener('click', ()=>{
+            const input = document.getElementById('app-modal-input');
+            closeModal(input.style.display==='block' ? input.value : true);
+        });
+        document.getElementById('app-modal-cancel').addEventListener('click', ()=>closeModal(null));
+        document.getElementById('app-modal-input').addEventListener('keydown', e=>{
+            if(e.key==='Enter') document.getElementById('app-modal-ok').click();
+        });
+        window.appAlert = function(msg){ openModal(msg,'alert'); };
+        window.appConfirm = function(msg){ return openModal(msg,'confirm').then(v=>v===true); };
+        window.appPrompt = function(msg, value){ return openModal(msg,'prompt',value); };
+
+        // ===== Estado ativo dos filtros (visual) =====
+        document.querySelectorAll('.action-buttons .btn-action').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+                document.querySelectorAll('.action-buttons .btn-action').forEach(b=>b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+            });
+        });
+
+        // ===== Barra de progresso do mês (contas pagas x total) =====
+        (function(){
+            const anchor = document.getElementById('pending-balance-display');
+            if(!anchor) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'month-progress';
+            wrap.innerHTML = '<div class="mp-head"><span>Progresso do mês</span><b id="mp-label">0% pago</b></div><div class="mp-track"><div class="mp-fill" id="mp-fill"></div></div>';
+            anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+            function parseMoney(t){ const m = /R\$\s*(-?[\d.,]+)/.exec(t||''); return m ? parseFloat(m[1].replace(',','.'))||0 : 0; }
+            function update(){
+                const paidText = document.getElementById('balance-display').textContent;
+                const salary = parseMoney(document.getElementById('salary-display').textContent);
+                const pending = parseMoney(document.getElementById('pending-balance-display').textContent);
+                const paid = Math.max(0, salary - parseMoney(paidText));
+                const total = paid + pending;
+                const pct = total > 0 ? Math.round(paid/total*100) : 0;
+                document.getElementById('mp-fill').style.width = pct + '%';
+                document.getElementById('mp-label').textContent = pct + '% pago';
+            }
+            new MutationObserver(update).observe(document.getElementById('bills-container'), {childList:true});
+            new MutationObserver(update).observe(document.getElementById('pending-balance-display'), {childList:true, characterData:true, subtree:true});
+            update();
+        })();
     </script>
 </body>
 </html>
